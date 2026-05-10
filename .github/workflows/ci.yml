@@ -1,0 +1,145 @@
+name: BissauCursos CI/CD
+
+on:
+  push:
+    branches: [main, develop]
+  pull_request:
+    branches: [main]
+
+env:
+  DJANGO_SETTINGS_MODULE: config.settings.local
+  DB_NAME: bissaucursos_test
+  DB_USER: postgres
+  DB_PASSWORD: postgres
+  DB_HOST: localhost
+  DB_PORT: 5432
+
+jobs:
+  backend-lint:
+    name: Backend Lint & Type Check
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: "pip"
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r backend/requirements/dev.txt
+      - name: Lint with ruff
+        run: ruff check backend/
+      - name: Type check with mypy
+        run: mypy backend/ --ignore-missing-imports
+
+  backend-test:
+    name: Backend Tests
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16-alpine
+        ports:
+          - 5432:5432
+        env:
+          POSTGRES_DB: bissaucursos_test
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+        options: --health-cmd pg_isready --health-interval 10s --health-timeout 5s --health-retries 5
+      redis:
+        image: redis:7-alpine
+        ports:
+          - 6379:6379
+        options: --health-cmd "redis-cli ping" --health-interval 10s --health-timeout 5s --health-retries 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: "pip"
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r backend/requirements/dev.txt
+      - name: Run migrations
+        run: python backend/manage.py migrate
+      - name: Run tests
+        run: python backend/manage.py test backend/apps/ --verbosity=2
+      - name: Run pytest
+        run: cd backend && pytest --cov=apps --cov-report=xml --cov-report=term
+      - name: Upload coverage
+        uses: codecov/codecov-action@v3
+        with:
+          file: ./backend/coverage.xml
+
+  frontend-lint:
+    name: Frontend Lint & Type Check
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Set up Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: "npm"
+          cache-dependency-path: frontend/package-lock.json
+      - name: Install dependencies
+        run: cd frontend && npm ci
+      - name: Lint
+        run: cd frontend && npm run lint
+      - name: Type check
+        run: cd frontend && npm run typecheck
+
+  frontend-test:
+    name: Frontend Tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Set up Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: "npm"
+          cache-dependency-path: frontend/package-lock.json
+      - name: Install dependencies
+        run: cd frontend && npm ci
+      - name: Run tests
+        run: cd frontend && npm test
+      - name: Build
+        run: cd frontend && npm run build
+
+  deploy:
+    name: Deploy to Production
+    needs: [backend-test, frontend-test, backend-lint, frontend-lint]
+    if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Set up SSH
+        run: |
+          mkdir -p ~/.ssh
+          echo "${{ secrets.SSH_PRIVATE_KEY }}" > ~/.ssh/deploy_key
+          chmod 600 ~/.ssh/deploy_key
+          echo "${{ secrets.SSH_KNOWN_HOSTS }}" > ~/.ssh/known_hosts
+      - name: Deploy via SSH
+        run: |
+          ssh -i ~/.ssh/deploy_key deploy@${{ secrets.HOST_IP }} '
+            cd /opt/bissaucursos &&
+            docker compose pull &&
+            docker compose up -d --force-recreate --remove-orphans &&
+            docker system prune -f
+          '
+      - name: Health check
+        run: |
+          sleep 30
+          curl -f https://api.bissaucursos.com/health/ || exit 1
+          curl -f https://bissaucursos.com || exit 1
+      - name: Notify deployment success
+        run: |
+          curl -X POST \
+            -H "Authorization: Bearer ${{ secrets.WHATSAPP_API_TOKEN }}" \
+            -H "Content-Type: application/json" \
+            -d '{"messaging_product": "whatsapp", "to": "${{ secrets.ADMIN_PHONE }}", "type": "text", "text": {"body": "✅ BissauCursos v1.0 deploy realizado com sucesso!"}}' \
+            "https://graph.facebook.com/v18.0/${{ secrets.WHATSAPP_PHONE_ID }}/messages"

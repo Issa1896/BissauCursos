@@ -1,0 +1,60 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+*.egg
+dist/
+build/
+*.whl
+*.log
+*.pot
+*.pyc
+.env
+.venv/
+venv/
+env/
+*.sqlite3
+
+# Django
+backend/staticfiles/
+backend/media/
+backend/logs/
+
+# Node
+node_modules/
+frontend/dist/
+frontend/build/
+*.tsbuildinfo
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+.DS_Store
+Thumbs.db
+
+# Docker
+docker-compose.override.yml
+
+# Database
+database/backups/
+*.dump
+
+# Environment
+.env.local
+.env.production
+.env.development
+
+# Coverage
+coverage/
+.coverage
+htmlcov/
+
+# Testing
+.pytest_cache/
+.vitest/
+
+# Sentry
+.sentryclirc

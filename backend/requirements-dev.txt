@@ -1,0 +1,22 @@
+# BissauCursos - Dev Requirements
+-r requirements.txt
+
+# Testes
+pytest>=8.3,<9.0
+pytest-django>=4.9,<5.0
+pytest-cov>=6.0,<7.0
+factory-boy>=3.3,<4.0
+model-bakery>=1.20,<2.0
+
+# Lint
+ruff>=0.9,<1.0
+mypy>=1.14,<2.0
+
+# PayPal SDK (opcional)
+paypalrestsdk>=1.13,<2.0
+
+# Mercado Pago SDK (opcional)
+mercadopago>=2.2,<3.0
+
+# Colorfield (para admin-interface)
+django-colorfield>=0.11,<1.0

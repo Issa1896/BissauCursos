@@ -1,0 +1,4 @@
+# Payment Gateways
+stripe==11.5.0
+paypalrestsdk==1.13.3
+mercadopago==2.2.3

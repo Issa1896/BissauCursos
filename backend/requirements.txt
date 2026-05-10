@@ -1,0 +1,83 @@
+# BissauCursos - Requirements (Python 3.14+)
+# Gerado automaticamente - compatível com Python 3.14
+
+# Core
+Django>=5.1,<5.2
+djangorestframework>=3.15,<3.16
+django-cors-headers>=4.6,<5.0
+django-filter>=24.3,<25.0
+djangorestframework-simplejwt>=5.4,<6.0
+python-dotenv>=1.0,<2.0
+whitenoise>=6.9,<7.0
+Pillow>=11.0,<12.0
+bleach>=6.2,<7.0
+cryptography>=44.0,<45.0
+pyJWT>=2.10,<3.0
+
+# Database
+psycopg2-binary>=2.9,<3.0
+
+# DRF Extras
+drf-spectacular>=0.28,<1.0
+django-filter>=24.3,<25.0
+
+# Auth & Social
+django-allauth>=65.0,<66.0
+python-jose>=3.3,<4.0
+
+# Storage & Media
+django-storages>=1.14,<2.0
+boto3>=1.36,<2.0
+
+# Celery (opcional - tasks síncronas em dev)
+celery>=5.4,<6.0
+redis>=5.2,<6.0
+
+# Admin
+django-import-export>=4.2,<5.0
+
+# Extras
+django-extensions>=3.2,<4.0
+django-mptt>=0.16,<0.17
+django-taggit>=6.1,<7.0
+django-cleanup>=9.0,<10.0
+django-robots>=6.0,<7.0
+
+# CKEditor
+django-ckeditor>=6.7,<7.0
+django-js-asset>=2.2,<3.0
+
+# Debug
+django-debug-toolbar>=4.4,<5.0
+
+# Anymail
+django-anymail>=12.0,<13.0
+
+# Payment
+stripe>=11.5,<12.0
+
+# Monitoring (opcional - desligado em dev por padrão)
+sentry-sdk>=2.19,<3.0
+
+# Gunicorn (apenas produção)
+gunicorn>=23.0,<24.0
+
+# Rate limiting
+django-ratelimit>=4.1,<5.0
+django-axes>=6.5,<7.0
+
+# Segurança
+django-csp>=3.8,<4.0
+django-permissions-policy>=4.20,<5.0
+django-htmx>=1.21,<2.0
+
+# Admin Interface
+django-admin-interface>=0.31,<1.0
+django-hijack>=3.6,<4.0
+# django-hijack-admin (não disponível para Python 3.14 - opcional)
+
+# Celery Beat
+django-celery-beat>=2.7,<3.0
+django-celery-results>=2.5,<3.0
+
+# Sitemap (usando django.contrib.sitemaps nativo)
